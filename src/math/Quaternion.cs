@@ -1,4 +1,3 @@
-
 using System;
 
 namespace RayTracer
@@ -57,16 +56,16 @@ namespace RayTracer
         }
 
         /// <summary>
-        /// Rotate a vector by this quaternion.
+        /// Rotates a vector by this quaternion.
         /// </summary>
-        /// <param name="v">Vector to rotate</param>
-        /// <returns>Rotated vector</returns>
+        /// <param name="v">The vector to rotate.</param>
+        /// <returns>The rotated vector.</returns>
         public Vector3 Rotate(Vector3 v)
         {
-            Vector3 u = new Vector3(X, Y, Z);
-            double s = W;
-            return u * (2.0 * u.Dot(v)) + v * (s * s - u.Dot(u)) +
-                   u.Cross(v) * (2.0 * s);
+            Vector3 q_xyz = new Vector3(X, Y, Z);
+            Vector3 t = q_xyz.Cross(v) * 2;
+            Vector3 v_prime = v + t * W + q_xyz.Cross(t);
+            return v_prime;
         }
 
         /// <summary>

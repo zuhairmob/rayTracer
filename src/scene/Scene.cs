@@ -220,7 +220,7 @@ namespace RayTracer
             double aspectRatio = (double)outputImage.Width / outputImage.Height;
             double imagePlaneWidth = imagePlaneHeight * aspectRatio;
 
-            Vector3 origin = new Vector3(0, 0, 0);
+            Vector3 origin = camera.Transform.Position;
 
             for (int y = 0; y < outputImage.Height; y++)
             {
@@ -233,7 +233,10 @@ namespace RayTracer
                     double worldY = -(v - 0.5) * imagePlaneHeight;
                     double worldZ = 1.0;
 
-                    Vector3 direction = new Vector3(worldX, worldY, worldZ).Normalized();
+                    Vector3 direction = new Vector3(worldX, worldY, worldZ);
+                    direction = camera.Transform.Rotation.Rotate(direction);
+                    direction = direction.Normalized();
+                    
                     Ray ray = new Ray(origin, direction);
 
                     outputImage.SetPixel(x, y, Trace(ray, 0));

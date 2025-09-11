@@ -39,7 +39,7 @@ Tip: To tick, place an x between the square brackes [ ], like so: [x]
 
 ##### Stage 3
 
-- [ ] Stage 3.1 - Advanced features
+- [x] Stage 3.1 - Advanced features
 - [ ] Stage 3.2 - Advanced add-ons
   - [ ] A.1 - Anti-aliasing
   - [ ] A.2 - Soft shadows
