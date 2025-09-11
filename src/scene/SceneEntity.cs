@@ -1,3 +1,4 @@
+using System;
 
 namespace RayTracer
 {
@@ -29,5 +30,13 @@ namespace RayTracer
         /// The material assigned to this entity.
         /// </summary>
         Material Material { get; }
+
+        /// <summary>
+        /// Gets a random point on the surface of the entity.
+        /// Used for area light sampling.
+        /// </summary>
+        /// <param name="rand">A random number generator.</param>
+        /// <returns>A random point on the surface.</returns>
+        Vector3 GetRandomPointOnSurface(Random rand);
     }
 }

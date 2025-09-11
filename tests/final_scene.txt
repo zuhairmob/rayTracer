@@ -1,1 +1,25 @@
+Camera (-4, 5, -8) (0, 1, 0) -20 1
+
+EmissiveMaterial "light_mat" (1, 1, 1)
+
+Material "floor_mat" (0.05, 0.05, 0.05) (0.2, 0.2, 0.2) (0.1, 0.1, 0.1) 10 0.2 0.0 1.0
+Material "bunny_mat" (0.1, 0.1, 0.1) (0.8, 0.8, 0.7) (0.2, 0.2, 0.2) 32 0.0 0.0 1.0
+Material "pedestal_mat" (0.1, 0.1, 0.1) (0.5, 0.5, 0.5) (0.1, 0.1, 0.1) 10 0.0 0.0 1.0
+Material "wall_mat" (0.1, 0.1, 0.2) (0.3, 0.3, 0.8) (0.0, 0.0, 0.0) 1 0.0 0.0 1.0
+Material "mirror_mat" (0.0, 0.0, 0.0) (0.05, 0.05, 0.05) (0.2, 0.2, 0.2) 1000 0.9 0.0 1.0
+Material "glass_mat" (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) (0.2, 0.2, 0.2) 256 0.1 0.9 1.5
+
+Sphere "area_light" (0, 10, 0) 3 "light_mat"
+
+PointLight "fill_light" (-10, 5, -10) (0.2, 0.2, 0.2)
+
+Plane "floor" (0, 0, 0) (0, 1, 0) "floor_mat"
+Plane "back_wall" (0, 0, 10) (0, 0, -1) "wall_mat"
+ObjModel "bunny" "tests/models/bunny.obj" (0, 1.1, 0) (0, 1, 0) 180 1.0 "bunny_mat"
+
+Triangle "pedestal_1" (-2, 0, 2) (2, 0, 2) (2, 0, -2) "pedestal_mat"
+Triangle "pedestal_2" (-2, 0, 2) (2, 0, -2) (-2, 0, -2) "pedestal_mat"
+
+Sphere "mirror_sphere" (4, 1.5, 1) 1.5 "mirror_mat"
+Sphere "glass_sphere" (-3, 1, -4) 1.0 "glass_mat"
 

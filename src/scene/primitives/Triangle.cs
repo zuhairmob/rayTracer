@@ -71,6 +71,29 @@ namespace RayTracer
         /// <summary>
         /// The material of the triangle.
         /// </summary>
-        public Material Material { get { return this.material; } }
+        public Material Material => this.material;
+
+        /// <summary>
+        /// Gets a random point on the surface of the triangle.
+        /// </summary>
+        /// <param name="rand">A random number generator.</param>
+        /// <returns>A random point on the surface.</returns>
+        public Vector3 GetRandomPointOnSurface(Random rand)
+        {
+            double r1 = rand.NextDouble();
+            double r2 = rand.NextDouble();
+
+            // Use square root of r1 to ensure uniform distribution
+            double sqrtR1 = Math.Sqrt(r1);
+
+            // Barycentric coordinates for a random point within the triangle
+            double u = 1 - sqrtR1;
+            double v = r2 * sqrtR1;
+            
+            // The third barycentric coordinate w is implicitly (1 - u - v)
+            
+            // Calculate the point using the barycentric coordinates
+            return (1 - u - v) * this.v0 + u * this.v1 + v * this.v2;
+        }
     }
 }

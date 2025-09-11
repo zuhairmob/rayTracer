@@ -35,5 +35,14 @@ namespace RayTracer
         {
             get { throw new NotImplementedException("Camera does not have a material."); }
         }
+
+        /// <summary>
+        /// A camera is a point and does not have a surface area.
+        /// This method is not implemented.
+        /// </summary>
+        public Vector3 GetRandomPointOnSurface(Random rand)
+        {
+            throw new NotImplementedException("A camera does not have a surface to sample points from.");
+        }
     }
 }

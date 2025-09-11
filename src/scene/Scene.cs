@@ -14,6 +14,7 @@ namespace RayTracer
         private Color ambientLightColor;
         private ISet<SceneEntity> entities;
         private ISet<PointLight> lights;
+        private ISet<SceneEntity> areaLights;
         private ISet<Animation> animations;
 
         /// <summary>
@@ -27,6 +28,7 @@ namespace RayTracer
             this.ambientLightColor = new Color(0, 0, 0);
             this.entities = new HashSet<SceneEntity>();
             this.lights = new HashSet<PointLight>();
+            this.areaLights = new HashSet<SceneEntity>();
             this.animations = new HashSet<Animation>();
         }
 
@@ -55,6 +57,10 @@ namespace RayTracer
         public void AddEntity(SceneEntity entity)
         {
             this.entities.Add(entity);
+            if (entity.Material is EmissiveMaterial)
+            {
+                this.areaLights.Add(entity);
+            }
         }
 
         /// <summary>
@@ -109,12 +115,17 @@ namespace RayTracer
                 return new Color(0, 0, 0); // No hit, return black
             }
 
+            // If the ray hits an emissive object, return its emissive color
+            if (closestEntity.Material is EmissiveMaterial emissiveMat)
+            {
+                return emissiveMat.EmissiveColor;
+            }
+
             // --- 1. Calculate Local Color (Phong Illumination) ---
             Color localColor = new Color(0, 0, 0);
+            Random rand = new Random();
             
-            // Ambient term is added at the end with the other components
-
-            // Add diffuse and specular from each light
+            // Add diffuse and specular from each POINT light
             foreach (PointLight light in this.lights)
             {
                 Vector3 lightDirection = (light.Position - closestHit.Position).Normalized();
@@ -147,6 +158,58 @@ namespace RayTracer
                     double specularFactor = Math.Max(0, viewDirection.Dot(reflectDirection));
                     specularFactor = Math.Pow(specularFactor, closestEntity.Material.Shininess);
                     localColor += light.Color * closestEntity.Material.SpecularColor * specularFactor;
+                }
+            }
+
+            // Add diffuse and specular from each AREA light (for soft shadows)
+            foreach (SceneEntity areaLight in this.areaLights)
+            {
+                if (areaLight is Plane) continue; // Skip infinite planes
+
+                int shadowSamples = 16; // Number of samples for soft shadows
+                double visibility = 0.0;
+
+                for (int i = 0; i < shadowSamples; i++)
+                {
+                    Vector3 randomPointOnLight = areaLight.GetRandomPointOnSurface(rand);
+                    Vector3 lightDirection = (randomPointOnLight - closestHit.Position).Normalized();
+                    double lightDistSq = (randomPointOnLight - closestHit.Position).LengthSq();
+
+                    Ray shadowRay = new Ray(closestHit.Position + lightDirection * 1e-4, lightDirection);
+                    bool inShadow = false;
+                    foreach (SceneEntity otherEntity in this.entities)
+                    {
+                        if (otherEntity == closestEntity || otherEntity == areaLight) continue;
+                        RayHit shadowHit = otherEntity.Intersect(shadowRay);
+                        if (shadowHit != null && (shadowHit.Position - closestHit.Position).LengthSq() < lightDistSq)
+                        {
+                            inShadow = true;
+                            break;
+                        }
+                    }
+
+                    if (!inShadow)
+                    {
+                        visibility += 1.0;
+                    }
+                }
+
+                visibility /= shadowSamples;
+
+                if (visibility > 0 && areaLight.Material is EmissiveMaterial lightMat)
+                {
+                    Vector3 lightDirection = (areaLight.GetRandomPointOnSurface(rand) - closestHit.Position).Normalized(); // Approximate direction
+                    
+                    // Diffuse
+                    double diffuseFactor = Math.Max(0, closestHit.Normal.Dot(lightDirection));
+                    localColor += lightMat.EmissiveColor * closestEntity.Material.GetDiffuseColor(new TextureCoord(0,0)) * diffuseFactor * visibility;
+
+                    // Specular
+                    Vector3 viewDirection = -ray.Direction;
+                    Vector3 reflectDirection = 2 * closestHit.Normal.Dot(lightDirection) * closestHit.Normal - lightDirection;
+                    double specularFactor = Math.Max(0, viewDirection.Dot(reflectDirection));
+                    specularFactor = Math.Pow(specularFactor, closestEntity.Material.Shininess);
+                    localColor += lightMat.EmissiveColor * closestEntity.Material.SpecularColor * specularFactor * visibility;
                 }
             }
 
@@ -221,25 +284,64 @@ namespace RayTracer
             double imagePlaneWidth = imagePlaneHeight * aspectRatio;
 
             Vector3 origin = camera.Transform.Position;
+            Random rand = new Random();
 
             for (int y = 0; y < outputImage.Height; y++)
             {
                 for (int x = 0; x < outputImage.Width; x++)
                 {
-                    double u = (x + 0.5) / outputImage.Width;
-                    double v = (y + 0.5) / outputImage.Height;
+                    Color totalColor = new Color(0, 0, 0);
+                    int aaMultiplier = this.options.AAMultiplier;
 
-                    double worldX = (u - 0.5) * imagePlaneWidth;
-                    double worldY = -(v - 0.5) * imagePlaneHeight;
-                    double worldZ = 1.0;
+                    for (int i = 0; i < aaMultiplier; i++)
+                    {
+                        for (int j = 0; j < aaMultiplier; j++)
+                        {
+                            // Add a random jitter for better anti-aliasing (stratified sampling)
+                            double jitterX = (i + rand.NextDouble()) / aaMultiplier;
+                            double jitterY = (j + rand.NextDouble()) / aaMultiplier;
 
-                    Vector3 direction = new Vector3(worldX, worldY, worldZ);
-                    direction = camera.Transform.Rotation.Rotate(direction);
-                    direction = direction.Normalized();
-                    
-                    Ray ray = new Ray(origin, direction);
+                            double u = (x + jitterX) / outputImage.Width;
+                            double v = (y + jitterY) / outputImage.Height;
 
-                    outputImage.SetPixel(x, y, Trace(ray, 0));
+                            double worldX = (u - 0.5) * imagePlaneWidth;
+                            double worldY = -(v - 0.5) * imagePlaneHeight;
+                            double worldZ = 1.0;
+
+                            Vector3 direction = new Vector3(worldX, worldY, worldZ);
+                            direction = camera.Transform.Rotation.Rotate(direction);
+                            direction = direction.Normalized();
+
+                            Ray ray;
+                            if (this.options.ApertureRadius > 0)
+                            {
+                                // Calculate the focal point
+                                Vector3 focalPoint = origin + direction * this.options.FocalLength;
+
+                                // Get a random point on the aperture disk
+                                Vector3 camRight = camera.Transform.Rotation.Rotate(new Vector3(1, 0, 0));
+                                Vector3 camUp = camera.Transform.Rotation.Rotate(new Vector3(0, 1, 0));
+                                
+                                double r = this.options.ApertureRadius * Math.Sqrt(rand.NextDouble());
+                                double theta = 2 * Math.PI * rand.NextDouble();
+                                
+                                Vector3 randomDiskPoint = camRight * r * Math.Cos(theta) + camUp * r * Math.Sin(theta);
+                                Vector3 newOrigin = origin + randomDiskPoint;
+
+                                // Create the new ray from the aperture to the focal point
+                                Vector3 newDirection = (focalPoint - newOrigin).Normalized();
+                                ray = new Ray(newOrigin, newDirection);
+                            }
+                            else
+                            {
+                                ray = new Ray(origin, direction);
+                            }
+                            
+                            totalColor += Trace(ray, 0);
+                        }
+                    }
+
+                    outputImage.SetPixel(x, y, totalColor / (aaMultiplier * aaMultiplier));
                 }
             }
         }

@@ -98,5 +98,26 @@ namespace RayTracer
         /// The material attached to this object.
         /// </summary>
         public Material Material { get { return this.material; } }
+
+        /// <summary>
+        /// Gets a random point on the surface of the OBJ model.
+        /// This is done by selecting a random triangle and then finding a random point on that triangle.
+        /// </summary>
+        /// <param name="rand">A random number generator.</param>
+        /// <returns>A random point on the surface of the model.</returns>
+        public Vector3 GetRandomPointOnSurface(Random rand)
+        {
+            if (this.triangles.Count == 0)
+            {
+                return new Vector3(0, 0, 0); 
+            }
+
+            // Select a random triangle from the model
+            int randomIndex = rand.Next(this.triangles.Count);
+            SceneEntity selectedTriangle = this.triangles[randomIndex];
+
+            // Return a random point on the surface of that triangle
+            return selectedTriangle.GetRandomPointOnSurface(rand);
+        }
     }
 }

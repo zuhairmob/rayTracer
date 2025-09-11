@@ -63,7 +63,16 @@ namespace RayTracer
         /// <summary>
         /// The material of the plane.
         /// </summary>
-        public Material Material { get { return this.material; } }
+        public Material Material => this.material;
+
+        /// <summary>
+        /// Getting a random point on an infinite plane is not well-defined for area light sampling.
+        /// This method is not implemented.
+        /// </summary>
+        public Vector3 GetRandomPointOnSurface(Random rand)
+        {
+            throw new NotImplementedException("Cannot get a random point on an infinite plane.");
+        }
     }
 
 }

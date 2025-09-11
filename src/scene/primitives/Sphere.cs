@@ -58,7 +58,26 @@ namespace RayTracer
         /// <summary>
         /// The material of the sphere.
         /// </summary>
-        public Material Material { get { return this.material; } }
+        public Material Material => this.material;
+
+        /// <summary>
+        /// Gets a random point on the surface of the sphere.
+        /// </summary>
+        /// <param name="rand">A random number generator.</param>
+        /// <returns>A random point on the surface.</returns>
+        public Vector3 GetRandomPointOnSurface(Random rand)
+        {
+            double u = rand.NextDouble();
+            double v = rand.NextDouble();
+            double theta = 2 * Math.PI * u;
+            double phi = Math.Acos(2 * v - 1);
+            
+            double x = this.center.X + this.radius * Math.Sin(phi) * Math.Cos(theta);
+            double y = this.center.Y + this.radius * Math.Sin(phi) * Math.Sin(theta);
+            double z = this.center.Z + this.radius * Math.Cos(phi);
+
+            return new Vector3(x, y, z);
+        }
     }
 
 }

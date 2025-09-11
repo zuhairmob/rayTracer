@@ -292,6 +292,10 @@ namespace RayTracer
                     ParseProceduralMaterial(line);
                     break;
 
+                case "EmissiveMaterial":
+                    ParseEmissiveMaterial(line);
+                    break;
+
                 case "PointLight":
                     ParsePointLight(line);
                     break;
@@ -413,6 +417,23 @@ namespace RayTracer
             this.materials.Add(
                 identifier,
                 new ProceduralMaterial(pattern, scaleU, scaleV, color1, color2)
+            );
+        }
+
+        /// <summary>
+        /// Parse remaining line tokens as an emissive material and store by key.
+        /// </summary>
+        /// <param name="line">Line to parse</param>
+        private void ParseEmissiveMaterial(Line line)
+        {
+            string identifier = line.ReadString();
+            if (this.materials.ContainsKey(identifier))
+            {
+                throw new ParseException($"Material identifier '{identifier}' already in use.", line.LineNumber);
+            }
+            this.materials.Add(
+                identifier,
+                new EmissiveMaterial(line.ReadColor())
             );
         }
 
