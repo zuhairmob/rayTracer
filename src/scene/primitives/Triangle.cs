@@ -32,8 +32,40 @@ namespace RayTracer
         /// <returns>Hit data (or null if no intersection)</returns>
         public RayHit Intersect(Ray ray)
         {
-            // Write your code here...
-            return null;
+            const double Epsilon = 1e-8;
+
+            Vector3 edge1 = this.v1 - this.v0;
+            Vector3 edge2 = this.v2 - this.v0;
+            Vector3 h = ray.Direction.Cross(edge2);
+            double a = edge1.Dot(h);
+
+            if (a > -Epsilon && a < Epsilon)
+                return null; // This ray is parallel to this triangle.
+
+            double f = 1.0 / a;
+            Vector3 s = ray.Origin - this.v0;
+            double u = f * s.Dot(h);
+
+            if (u < 0.0 || u > 1.0)
+                return null;
+
+            Vector3 q = s.Cross(edge1);
+            double v = f * ray.Direction.Dot(q);
+
+            if (v < 0.0 || u + v > 1.0)
+                return null;
+
+            // At this stage we can compute t to find out where the intersection point is on the line.
+            double t = f * edge2.Dot(q);
+
+            if (t > Epsilon) // ray intersection
+            {
+                Vector3 hitPoint = ray.Origin + ray.Direction * t;
+                Vector3 normal = edge1.Cross(edge2).Normalized();
+                return new RayHit(hitPoint, normal, ray.Direction, this.material);
+            }
+            else // This means that there is a line intersection but not a ray intersection.
+                return null;
         }
 
         /// <summary>

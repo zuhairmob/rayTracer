@@ -32,7 +32,31 @@ namespace RayTracer
         /// <returns>Hit data (or null if no intersection)</returns>
         public RayHit Intersect(Ray ray)
         {
-            // Write your code here...
+            double denominator = this.normal.Dot(ray.Direction);
+
+            // If the ray is parallel to the plane, there is no intersection.
+            // We use a small epsilon to account for floating-point inaccuracies.
+            if (Math.Abs(denominator) > 1e-6)
+            {
+                Vector3 p0l0 = this.center - ray.Origin;
+                double t = p0l0.Dot(this.normal) / denominator;
+
+                // We are only interested in intersections in front of the ray's origin.
+                if (t > 1e-6)
+                {
+                    Vector3 hitPoint = ray.Origin + ray.Direction * t;
+                    Vector3 hitNormal = this.normal;
+
+                    // Ensure the normal is pointing towards the ray's origin
+                    if (denominator > 0)
+                    {
+                        hitNormal = -hitNormal;
+                    }
+
+                    return new RayHit(hitPoint, hitNormal, ray.Direction, this.material);
+                }
+            }
+
             return null;
         }
 

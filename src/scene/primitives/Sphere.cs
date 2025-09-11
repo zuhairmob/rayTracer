@@ -31,7 +31,27 @@ namespace RayTracer
         /// <returns>Hit data (or null if no intersection)</returns>
         public RayHit Intersect(Ray ray)
         {
-            // Write your code here...
+            Vector3 oc = ray.Origin - this.center;
+            double a = ray.Direction.Dot(ray.Direction);
+            double b = 2.0 * oc.Dot(ray.Direction);
+            double c = oc.Dot(oc) - this.radius * this.radius;
+            double discriminant = b * b - 4 * a * c;
+
+            if (discriminant > 0)
+            {
+                double t1 = (-b - Math.Sqrt(discriminant)) / (2.0 * a);
+                double t2 = (-b + Math.Sqrt(discriminant)) / (2.0 * a);
+
+                double t = (t1 > 1e-6) ? t1 : t2;
+
+                if (t > 1e-6)
+                {
+                    Vector3 hitPoint = ray.Origin + ray.Direction * t;
+                    Vector3 hitNormal = (hitPoint - this.center).Normalized();
+                    return new RayHit(hitPoint, hitNormal, ray.Direction, this.material);
+                }
+            }
+
             return null;
         }
 
