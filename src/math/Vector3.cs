@@ -181,5 +181,10 @@ namespace RayTracer
         /// Z component of the vector.
         /// </summary>
         public double Z { get { return this.z; } }
+
+        public double DistSq(Vector3 other)
+        {
+            return (this - other).LengthSq();
+        }
     }
 }
