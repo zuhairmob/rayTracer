@@ -166,7 +166,7 @@ namespace RayTracer
             {
                 if (areaLight is Plane) continue; // Skip infinite planes
 
-                int shadowSamples = 16; // Number of samples for soft shadows
+                int shadowSamples = 4; // Number of samples for soft shadows
                 double visibility = 0.0;
 
                 for (int i = 0; i < shadowSamples; i++)

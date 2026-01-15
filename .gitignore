@@ -398,3 +398,7 @@ FodyWeavers.xsd
 # Another exception... allow .obj files in /tests/models
 # Annoyingly .obj is a shared file extension, not just for 3D models
 !tests/**/*.obj
+
+# Ignore assignment-specific files
+/readmeassignment.md
+/2025s2-project-1-zuhairmob.sln
